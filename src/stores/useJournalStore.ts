@@ -1,8 +1,9 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { v4 as uuid } from 'uuid';
-import { JournalEntry, Mood, TriggerTag } from '@/src/models/journal';
+
+import { generateUUID } from '@/src/lib/uuid';
+import { type JournalEntry, type Mood, type TriggerTag } from '@/src/models/journal';
 
 interface CheckInData {
   mood: Mood;
@@ -25,7 +26,7 @@ export const useJournalStore = create<JournalState>()(
       entries: [],
 
       addCheckIn: (data) => {
-        const id = uuid();
+        const id = generateUUID();
         const now = new Date().toISOString();
         const entry: JournalEntry = {
           id,
@@ -44,9 +45,7 @@ export const useJournalStore = create<JournalState>()(
 
       updateEntry: (id, updates) => {
         set((state) => ({
-          entries: state.entries.map((e) =>
-            e.id === id ? { ...e, ...updates } : e
-          ),
+          entries: state.entries.map((e) => (e.id === id ? { ...e, ...updates } : e)),
         }));
       },
 
@@ -64,6 +63,6 @@ export const useJournalStore = create<JournalState>()(
       name: 'puremind:journal',
       storage: createJSONStorage(() => AsyncStorage),
       version: 1,
-    }
-  )
+    },
+  ),
 );
