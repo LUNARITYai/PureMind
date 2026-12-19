@@ -86,6 +86,7 @@
     },
     "testPathIgnorePatterns": [
       "<rootDir>/node_modules/",
+      "<rootDir>/\\.dev/",
       "<rootDir>/src/__tests__/setup\\.ts$"
     ],
     "transformIgnorePatterns": [

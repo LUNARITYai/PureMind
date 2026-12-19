@@ -113,6 +113,14 @@ This app serves people in addiction recovery. Language must be empathetic:
 - **Phase 6 — Quotes & Onboarding**: ❌ TODO
 - **Phase 7 — Polish & Launch**: ❌ TODO (i18n Polish translations, animations, app store prep)
 
+## Git workflow
+
+Trunk-based, squash-only; `main` is always shippable. Full rules in `docs/agents/git-workflow.md` (rationale: `docs/adr/0001-trunk-based-squash-only.md`). Agent essentials:
+
+- Never commit or push unless asked. Never commit to `main`: branch as `<type>/<kebab>`, push, open a PR with a conventional-commit title.
+- Never use `--no-verify`. Force-push only with `--force-with-lease` on a feature branch you created.
+- Merge a PR only if it has the `reviewed-by-human` label added by the repo owner, `ci` is green, and no commits landed after the label. Use `gh pr merge --squash`.
+
 ## Agent skills
 
 ### Issue tracker
