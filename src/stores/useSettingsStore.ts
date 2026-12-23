@@ -4,6 +4,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 
 type ThemeMode = 'light' | 'dark' | 'system';
 type Locale = 'en' | 'pl';
+export type SobrietyModuleSetting = 'not_chosen' | 'on' | 'off';
 
 interface SettingsState {
   theme: ThemeMode;
@@ -11,11 +12,13 @@ interface SettingsState {
   notificationsEnabled: boolean;
   dailyCheckInReminder: string | null; // "HH:mm" or null
   hasCompletedOnboarding: boolean;
+  sobrietyModule: SobrietyModuleSetting;
   setTheme: (theme: ThemeMode) => void;
   setLocale: (locale: Locale) => void;
   setNotifications: (enabled: boolean) => void;
   setDailyReminder: (time: string | null) => void;
   completeOnboarding: () => void;
+  setSobrietyModule: (enabled: boolean) => void;
 }
 
 export const useSettingsStore = create<SettingsState>()(
@@ -26,12 +29,14 @@ export const useSettingsStore = create<SettingsState>()(
       notificationsEnabled: false,
       dailyCheckInReminder: null,
       hasCompletedOnboarding: false,
+      sobrietyModule: 'not_chosen',
 
       setTheme: (theme) => set({ theme }),
       setLocale: (locale) => set({ locale }),
       setNotifications: (enabled) => set({ notificationsEnabled: enabled }),
       setDailyReminder: (time) => set({ dailyCheckInReminder: time }),
       completeOnboarding: () => set({ hasCompletedOnboarding: true }),
+      setSobrietyModule: (enabled) => set({ sobrietyModule: enabled ? 'on' : 'off' }),
     }),
     {
       name: 'puremind:settings',
