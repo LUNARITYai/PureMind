@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-PureMind is a React Native mobile app for sobriety tracking and addiction education. It uses Expo SDK 55 with Expo Router (file-based routing), TypeScript (strict), and targets iOS/Android/web. All user data stays on-device (AsyncStorage) — no network requests, no analytics, no tracking.
+PureMind is a React Native app for low-stimulation focus, relax and pause sessions. It is for everyone and puts neurodivergent people's needs first; sobriety tracking is an optional module. It uses Expo SDK 55 with Expo Router (file-based routing), TypeScript (strict), and targets iOS/Android/web. All user data stays on-device (AsyncStorage) — no network requests, no analytics, no tracking.
+
+**Pivot in progress:** the code still reflects the earlier sobriety-first app, and the Architecture section below describes that current code. The target is the M0 spec in [issue #6](https://github.com/LUNARITYai/PureMind/issues/6); the rationale is in `docs/adr/0002-low-stimulation-sessions-first.md`.
 
 ## Commands
 
@@ -95,14 +97,19 @@ Jest with `jest-expo` preset. Test setup in `src/__tests__/setup.ts`. Module nam
 
 ## UX Guidelines
 
-This app serves people in addiction recovery. Language must be empathetic:
+This app serves people who are overstimulated, many of them neurodivergent, and people in addiction recovery. Language must be empathetic:
 
+- No surprises: nothing plays before the user taps Start, silence is an equal choice, and reduced motion is the default.
+- Ending a session early is a neutral outcome. Sessions have no streaks, scores or achievements.
+- Make no medical claims. Prefer "may help you unwind" to promises about ADHD, autism or addiction.
 - Never use "failure" for relapses. Use "Starting fresh takes courage."
 - Empty states should feel inviting, not judgmental.
 - High-craving states should acknowledge strength and offer coping links.
 - Unearned badges: "You're on your way" — never "Locked."
 
 ## Implementation Status
+
+Current milestone: **M0 — Low-stimulation sessions** (❌ TODO, issue #6). The phases below are the earlier sobriety-first plan and show what already exists; where they conflict with issue #6, the issue wins.
 
 - **Phase 0 — Scaffold**: ✅ Done (project structure, stores, i18n, NativeWind v4, base UI components, ESLint + Prettier + Husky)
 - **Phase 1 — Sobriety Counter MVP**: 🔶 Partial (TrackerStore, Home screen, SobrietyCounter ring, counter setup modal, ResetModal — detail view TBD)

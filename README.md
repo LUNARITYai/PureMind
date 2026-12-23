@@ -1,6 +1,8 @@
 # PureMind
 
-Sobriety tracking and addiction education app. Track your clean days, journal your mood and cravings, learn about recovery, and find help when you need it. All data stays on your device.
+A low-stimulation app for calm focus, rest and pauses. It is for everyone and puts neurodivergent people's needs first, with sobriety tracking as an optional module. All data stays on your device.
+
+PureMind is changing direction. The current code is still the earlier sobriety tracker with a journal and help resources; sessions are planned in [issue #6](https://github.com/LUNARITYai/PureMind/issues/6).
 
 ## Setup
 

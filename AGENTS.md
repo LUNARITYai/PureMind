@@ -4,7 +4,9 @@ Universal context for AI coding agents working on PureMind.
 
 ## What is PureMind?
 
-A privacy-first sobriety tracking and addiction education app. Built with React Native + Expo for iOS, Android, and web. **All user data stays on-device** — no backend, no network requests, no analytics, no tracking.
+A privacy-first app for low-stimulation focus, relax and pause sessions. It is for everyone and puts neurodivergent people's needs first; sobriety tracking is an optional module. Built with React Native + Expo for iOS, Android, and web. **All user data stays on-device** — no backend, no network requests, no analytics, no tracking.
+
+**Pivot in progress:** the code still reflects the earlier sobriety-first app, and the structure below describes that current code. The target is the M0 spec in [issue #6](https://github.com/LUNARITYai/PureMind/issues/6); the rationale is in `docs/adr/0002-low-stimulation-sessions-first.md`.
 
 ## Tech Stack
 
@@ -135,7 +137,11 @@ Shadcn-style primitives in `src/components/ui/`. Always use these instead of raw
 
 ## UX Principles
 
-This app serves people in addiction recovery. **Empathetic language is mandatory:**
+This app serves people who are overstimulated, many of them neurodivergent, and people in addiction recovery. **Empathetic language is mandatory:**
+
+- No surprises: nothing plays before the user taps Start, silence is an equal choice, and reduced motion is the default.
+- Ending a session early is a neutral outcome. Sessions have no streaks, scores or achievements.
+- Make no medical claims. Prefer "may help you unwind" to promises about ADHD, autism or addiction.
 
 | ❌ Don't                     | ✅ Do                                |
 | ---------------------------- | ------------------------------------ |
@@ -145,6 +151,8 @@ This app serves people in addiction recovery. **Empathetic language is mandatory
 | Ignoring high-craving states | Acknowledge strength, link to coping |
 
 ## Implementation Status
+
+Current milestone: **M0 — Low-stimulation sessions** (❌ TODO, issue #6). The phases below are the earlier sobriety-first plan and show what already exists; where they conflict with issue #6, the issue wins.
 
 | Phase | Description             | Status     | Notes                                        |
 | ----- | ----------------------- | ---------- | -------------------------------------------- |
