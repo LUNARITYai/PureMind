@@ -106,6 +106,7 @@
       }
     },
     "done": "Done",
+    "checkIn": "Write a check-in (optional)",
     "relax": {
       "heading": "Relax",
       "description": "Time to rest. There is nothing to get done."

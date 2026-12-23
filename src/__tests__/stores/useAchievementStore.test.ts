@@ -65,6 +65,16 @@ describe('evaluate', () => {
     expect(earned).toContain('journal_5');
   });
 
+  it('counts entries without craving intensity towards check-in and journal awards', () => {
+    const entries = Array.from({ length: 7 }, () =>
+      makeEntry({ cravingIntensity: undefined, notes: 'Some reflection' }),
+    );
+
+    useAchievementStore.getState().evaluate([], entries);
+
+    expect(useAchievementStore.getState().earned).toEqual(['checkin_7', 'journal_5']);
+  });
+
   it('does not add already-earned achievements to newlyEarned again', () => {
     useAchievementStore.setState({ earned: ['day_1'], newlyEarned: [] });
     const startDate = new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString();
