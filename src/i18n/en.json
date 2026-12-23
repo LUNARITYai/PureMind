@@ -80,5 +80,31 @@
     "delete": "Delete",
     "edit": "Edit",
     "back": "Back"
+  },
+  "session": {
+    "title": "Session",
+    "focus": {
+      "heading": "Focus",
+      "task": "One task (optional)",
+      "firstStep": "A tiny first step (optional)"
+    },
+    "minutes": "{{minutes}} min",
+    "start": "Start",
+    "firstStep": "First step: {{step}}",
+    "progress": "Session progress",
+    "minutesLeft": "About {{minutes}} min left",
+    "lessThanAMinute": "Less than a minute left",
+    "endEarly": "End Session",
+    "ending": {
+      "completed": {
+        "title": "Session complete",
+        "message": "Take a moment before what comes next."
+      },
+      "ended_early": {
+        "title": "Session ended",
+        "message": "Stopping here is fine."
+      }
+    },
+    "done": "Done"
   }
 }

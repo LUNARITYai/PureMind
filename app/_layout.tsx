@@ -9,6 +9,7 @@ import * as SplashScreen from 'expo-splash-screen';
 
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { useColorScheme } from 'nativewind';
+import { useTranslation } from 'react-i18next';
 
 import 'react-native-reanimated';
 import '@/src/i18n';
@@ -68,6 +69,7 @@ export default function RootLayout() {
 }
 
 function RootLayoutNav() {
+  const { t } = useTranslation();
   const systemScheme = useRNColorScheme();
   const themeSetting = useSettingsStore((s) => s.theme);
   const { setColorScheme } = useColorScheme();
@@ -89,6 +91,8 @@ function RootLayoutNav() {
             options={{ title: 'New Tracker', presentation: 'modal' }}
           />
           <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+          {/* Unlinked until the new navigation exists. No transition, to keep motion low. */}
+          <Stack.Screen name="session" options={{ title: t('session.title'), animation: 'none' }} />
         </Stack>
       </ThemeProvider>
     </View>
