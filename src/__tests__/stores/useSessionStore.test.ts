@@ -6,7 +6,7 @@ const NOON = new Date('2026-03-01T12:00:00.000Z');
 
 beforeEach(() => {
   jest.useFakeTimers({ now: NOON });
-  useSessionStore.setState({ activeSession: null, sessions: [] });
+  useSessionStore.setState({ activeSession: null, sessions: [], returnOffer: null });
 });
 
 afterEach(() => {
@@ -164,5 +164,155 @@ describe('restore after a restart', () => {
     expect(sessions).toEqual([
       { ...stored, outcome: 'completed', endedAt: '2026-03-01T12:25:00.000Z' },
     ]);
+  });
+});
+
+describe('relax and pause', () => {
+  it.each([
+    ['relax', 15],
+    ['pause', 3],
+  ] as const)('records a %s Session without a task', (kind, plannedMinutes) => {
+    useSessionStore
+      .getState()
+      .startSession({ kind, plannedMinutes, taskTitle: 'Reply to Sam', firstStep: 'Stand up' });
+
+    const { activeSession } = useSessionStore.getState();
+    expect(activeSession).toMatchObject({ kind, plannedMinutes });
+    expect(activeSession).not.toHaveProperty('taskTitle');
+    expect(activeSession).not.toHaveProperty('firstStep');
+  });
+});
+
+describe('switchSession', () => {
+  it('ends the current Session early and starts the new kind', () => {
+    const focus = useSessionStore.getState().startSession({ kind: 'focus', plannedMinutes: 25 });
+    jest.advanceTimersByTime(5 * 60_000);
+
+    const relax = useSessionStore.getState().switchSession({ kind: 'relax', plannedMinutes: 5 });
+
+    const { activeSession, sessions } = useSessionStore.getState();
+    expect(activeSession).toMatchObject({
+      id: relax,
+      kind: 'relax',
+      startedAt: '2026-03-01T12:05:00.000Z',
+    });
+    expect(sessions).toEqual([
+      expect.objectContaining({
+        id: focus,
+        outcome: 'ended_early',
+        endedAt: '2026-03-01T12:05:00.000Z',
+      }),
+    ]);
+  });
+
+  it('keeps the current Session when the kind does not change', () => {
+    const first = useSessionStore.getState().startSession({ kind: 'pause', plannedMinutes: 3 });
+
+    const second = useSessionStore.getState().switchSession({ kind: 'pause', plannedMinutes: 3 });
+
+    expect(second).toBeNull();
+    expect(useSessionStore.getState().activeSession?.id).toBe(first);
+    expect(useSessionStore.getState().sessions).toHaveLength(0);
+  });
+});
+
+describe('returning to focus after a pause', () => {
+  const interrupt = () => {
+    useSessionStore.getState().startSession({
+      kind: 'focus',
+      plannedMinutes: 25,
+      taskTitle: 'Reply to Sam',
+      firstStep: 'Open the message',
+    });
+    jest.advanceTimersByTime(5 * 60_000);
+    useSessionStore.getState().switchSession({ kind: 'pause', plannedMinutes: 3 });
+  };
+  const offered = {
+    kind: 'focus',
+    plannedMinutes: 25,
+    taskTitle: 'Reply to Sam',
+    firstStep: 'Open the message',
+  };
+
+  it('offers the interrupted focus, whether the pause completes or ends early', () => {
+    interrupt();
+    jest.advanceTimersByTime(3 * 60_000);
+    useSessionStore.getState().completeDueSession();
+
+    expect(useSessionStore.getState().returnOffer).toEqual(offered);
+
+    interrupt();
+    useSessionStore.getState().endSessionEarly();
+
+    expect(useSessionStore.getState().returnOffer).toEqual(offered);
+  });
+
+  it('starts a new focus Session with the same task and length on returning', () => {
+    interrupt();
+    useSessionStore.getState().endSessionEarly();
+    const [pause, focus] = useSessionStore.getState().sessions;
+
+    const id = useSessionStore.getState().returnToFocus();
+
+    const { activeSession, returnOffer } = useSessionStore.getState();
+    expect(activeSession).toMatchObject({ ...offered, id, startedAt: pause?.endedAt });
+    expect(id).not.toBe(focus?.id);
+    expect(returnOffer).toBeNull();
+  });
+
+  it('starts nothing and drops the offer on declining', () => {
+    interrupt();
+    useSessionStore.getState().endSessionEarly();
+
+    useSessionStore.getState().declineReturn();
+
+    expect(useSessionStore.getState().returnOffer).toBeNull();
+    expect(useSessionStore.getState().activeSession).toBeNull();
+    expect(useSessionStore.getState().returnToFocus()).toBeNull();
+  });
+
+  it('cannot return while the pause is still running', () => {
+    interrupt();
+
+    expect(useSessionStore.getState().returnToFocus()).toBeNull();
+    expect(useSessionStore.getState().activeSession?.kind).toBe('pause');
+    expect(useSessionStore.getState().returnOffer).toEqual(offered);
+  });
+
+  it('drops the offer when the pause is switched to relax', () => {
+    interrupt();
+
+    useSessionStore.getState().switchSession({ kind: 'relax', plannedMinutes: 5 });
+
+    expect(useSessionStore.getState().returnOffer).toBeNull();
+  });
+
+  it('makes no offer after a pause that did not interrupt focus', () => {
+    useSessionStore.getState().startSession({ kind: 'relax', plannedMinutes: 5 });
+    useSessionStore.getState().switchSession({ kind: 'pause', plannedMinutes: 3 });
+
+    expect(useSessionStore.getState().returnOffer).toBeNull();
+  });
+
+  it('makes no offer when the focus had already completed', () => {
+    useSessionStore.getState().startSession({ kind: 'focus', plannedMinutes: 2 });
+    jest.advanceTimersByTime(10 * 60_000);
+
+    useSessionStore.getState().switchSession({ kind: 'pause', plannedMinutes: 3 });
+
+    expect(useSessionStore.getState().returnOffer).toBeNull();
+  });
+
+  it('keeps the offer when the app restarts after the pause was due', async () => {
+    interrupt();
+    const saved = await AsyncStorage.getItem('puremind:sessions');
+    useSessionStore.setState({ activeSession: null, sessions: [], returnOffer: null });
+    await AsyncStorage.setItem('puremind:sessions', saved ?? '');
+    jest.advanceTimersByTime(60 * 60_000);
+
+    await useSessionStore.persist.rehydrate();
+
+    expect(useSessionStore.getState().activeSession).toBeNull();
+    expect(useSessionStore.getState().returnOffer).toEqual(offered);
   });
 });

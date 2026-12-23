@@ -105,6 +105,26 @@
         "message": "Stopping here is fine."
       }
     },
-    "done": "Done"
+    "done": "Done",
+    "relax": {
+      "heading": "Relax",
+      "description": "Time to rest. There is nothing to get done."
+    },
+    "pause": {
+      "heading": "Breathing pause",
+      "start": "Take a breathing pause · {{minutes}} min",
+      "description": "For any impulse or a moment of overload.",
+      "in": "Breathe in",
+      "out": "Breathe out"
+    },
+    "kind": "Kind of session",
+    "length": "Length",
+    "switchToRelax": "Switch to relax",
+    "relaxFor": "Relax for {{minutes}} min",
+    "returnOffer": {
+      "question": "Would you like to go back to focus?",
+      "accept": "Return to focus",
+      "decline": "No, thanks"
+    }
   }
 }
