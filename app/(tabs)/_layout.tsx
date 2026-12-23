@@ -6,10 +6,15 @@ import { Tabs, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 
 import { useColorScheme } from 'nativewind';
+import { useTranslation } from 'react-i18next';
+
+import { useSobrietyModule } from '@/src/hooks/useSobrietyModule';
 
 export default function TabLayout() {
   const { colorScheme } = useColorScheme();
   const router = useRouter();
+  const { t } = useTranslation();
+  const sobrietyModuleOn = useSobrietyModule();
   const isDark = colorScheme === 'dark';
 
   const activeTint = isDark ? '#FFFFFF' : '#0A0A0A';
@@ -37,7 +42,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
+          title: t('tabs.session'),
           tabBarIcon: ({ color }) => (
             <SymbolView
               name={{ ios: 'timer', android: 'timer', web: 'timer' }}
@@ -57,22 +62,9 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="knowledge"
-        options={{
-          title: 'Learn',
-          tabBarIcon: ({ color }) => (
-            <SymbolView
-              name={{ ios: 'book', android: 'book', web: 'book' }}
-              tintColor={color}
-              size={24}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
         name="journal"
         options={{
-          title: 'Journal',
+          title: t('tabs.journal'),
           tabBarIcon: ({ color }) => (
             <SymbolView
               name={{ ios: 'pencil.and.list.clipboard', android: 'edit_note', web: 'edit' }}
@@ -83,12 +75,12 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="progress"
+        name="help"
         options={{
-          title: 'Progress',
+          title: t('tabs.help'),
           tabBarIcon: ({ color }) => (
             <SymbolView
-              name={{ ios: 'chart.bar', android: 'bar_chart', web: 'bar_chart' }}
+              name={{ ios: 'heart', android: 'favorite', web: 'favorite' }}
               tintColor={color}
               size={24}
             />
@@ -96,12 +88,29 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="help"
+        name="sobriety"
         options={{
-          title: 'Help',
+          title: t('tabs.sobriety'),
+          // A null href keeps the tab out of the bar.
+          href: sobrietyModuleOn ? undefined : null,
           tabBarIcon: ({ color }) => (
             <SymbolView
-              name={{ ios: 'heart', android: 'favorite', web: 'favorite' }}
+              name={{ ios: 'leaf', android: 'eco', web: 'eco' }}
+              tintColor={color}
+              size={24}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="knowledge"
+        options={{
+          title: t('tabs.knowledge'),
+          // Hidden until there is content to read.
+          href: null,
+          tabBarIcon: ({ color }) => (
+            <SymbolView
+              name={{ ios: 'book', android: 'book', web: 'book' }}
               tintColor={color}
               size={24}
             />

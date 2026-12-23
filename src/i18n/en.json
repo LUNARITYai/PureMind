@@ -1,10 +1,10 @@
 {
   "tabs": {
-    "home": "Home",
-    "knowledge": "Learn",
+    "session": "Session",
     "journal": "Journal",
-    "progress": "Progress",
-    "help": "Help"
+    "help": "Help",
+    "sobriety": "Sobriety",
+    "knowledge": "Learn"
   },
   "home": {
     "title": "Your Journey",
@@ -51,12 +51,6 @@
     "title": "Learn",
     "emptyState": "Educational content coming soon"
   },
-  "progress": {
-    "title": "Progress",
-    "achievements": "Achievements",
-    "onYourWay": "You're on your way",
-    "earned": "Earned!"
-  },
   "help": {
     "title": "Get Help",
     "emergency": "Need help right now?",
@@ -72,7 +66,13 @@
     "notifications": "Notifications",
     "dailyReminder": "Daily Check-in Reminder",
     "about": "About",
-    "privacy": "Your data never leaves this device."
+    "privacy": "Your data never leaves this device.",
+    "sobrietyModule": {
+      "heading": "Sobriety module",
+      "description": "Adds a Sobriety tab for tracking. Turning it off only hides it; nothing is deleted.",
+      "on": "On",
+      "off": "Off"
+    }
   },
   "common": {
     "save": "Save",
@@ -80,5 +80,57 @@
     "delete": "Delete",
     "edit": "Edit",
     "back": "Back"
+  },
+  "session": {
+    "title": "Session",
+    "focus": {
+      "heading": "Focus",
+      "task": "One task (optional)",
+      "firstStep": "A tiny first step (optional)"
+    },
+    "minutes": "{{minutes}} min",
+    "start": "Start",
+    "firstStep": "First step: {{step}}",
+    "progress": "Session progress",
+    "minutesLeft": "About {{minutes}} min left",
+    "lessThanAMinute": "Less than a minute left",
+    "endEarly": "End Session",
+    "ending": {
+      "completed": {
+        "title": "Session complete",
+        "message": "Take a moment before what comes next."
+      },
+      "ended_early": {
+        "title": "Session ended",
+        "message": "Stopping here is fine."
+      }
+    },
+    "done": "Done",
+    "checkIn": "Write a check-in (optional)",
+    "relax": {
+      "heading": "Relax",
+      "description": "Time to rest. There is nothing to get done."
+    },
+    "pause": {
+      "heading": "Breathing pause",
+      "start": "Take a breathing pause · {{minutes}} min",
+      "description": "For any impulse or a moment of overload.",
+      "in": "Breathe in",
+      "out": "Breathe out"
+    },
+    "kind": "Kind of session",
+    "length": "Length",
+    "switchToRelax": "Switch to relax",
+    "relaxFor": "Relax for {{minutes}} min",
+    "returnOffer": {
+      "question": "Would you like to go back to focus?",
+      "accept": "Return to focus",
+      "decline": "No, thanks"
+    }
+  },
+  "sobriety": {
+    "achievements": "Achievements",
+    "onYourWay": "You're on your way",
+    "earned": "Earned!"
   }
 }

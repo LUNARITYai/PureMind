@@ -4,7 +4,7 @@ export interface JournalEntry {
   id: string;
   date: string; // ISO 8601
   mood: Mood;
-  cravingIntensity: number; // 0-10
+  cravingIntensity?: number; // 0-10; absent when the question was not asked
   triggers: TriggerTag[];
   notes?: string;
   createdAt: string;

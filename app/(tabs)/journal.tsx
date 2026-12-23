@@ -46,25 +46,27 @@ export default function JournalScreen() {
                   {format(new Date(entry.date), 'MMM d, yyyy · h:mm a')}
                 </Text>
               </View>
-              <View
-                className={cn(
-                  'rounded-full px-2 py-1',
-                  entry.cravingIntensity > 7
-                    ? 'bg-destructive/20'
-                    : entry.cravingIntensity > 4
-                      ? 'bg-foreground/10'
-                      : 'bg-foreground/5',
-                )}
-              >
-                <Text
+              {entry.cravingIntensity !== undefined && (
+                <View
                   className={cn(
-                    'text-sm font-semibold',
-                    entry.cravingIntensity > 7 ? 'text-destructive' : 'text-muted-foreground',
+                    'rounded-full px-2 py-1',
+                    entry.cravingIntensity > 7
+                      ? 'bg-destructive/20'
+                      : entry.cravingIntensity > 4
+                        ? 'bg-foreground/10'
+                        : 'bg-foreground/5',
                   )}
                 >
-                  {entry.cravingIntensity}/10
-                </Text>
-              </View>
+                  <Text
+                    className={cn(
+                      'text-sm font-semibold',
+                      entry.cravingIntensity > 7 ? 'text-destructive' : 'text-muted-foreground',
+                    )}
+                  >
+                    {entry.cravingIntensity}/10
+                  </Text>
+                </View>
+              )}
             </View>
 
             {entry.triggers.length > 0 && (

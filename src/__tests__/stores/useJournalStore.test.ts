@@ -1,3 +1,5 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import { useJournalStore } from '@/src/stores/useJournalStore';
 
 beforeEach(() => {
@@ -27,6 +29,48 @@ describe('addCheckIn', () => {
 
     expect(entries[0].id).toBe(second);
     expect(entries[1].id).toBe(first);
+  });
+});
+
+describe('craving intensity', () => {
+  it('leaves the value out of a check-in that was not asked for it', () => {
+    useJournalStore.getState().addCheckIn({ mood: 4, triggers: [] });
+
+    expect(useJournalStore.getState().entries[0]).not.toHaveProperty('cravingIntensity');
+  });
+
+  it('keeps an answer of 0', () => {
+    useJournalStore.getState().addCheckIn({ mood: 4, cravingIntensity: 0, triggers: [] });
+
+    expect(useJournalStore.getState().entries[0].cravingIntensity).toBe(0);
+  });
+
+  it('hydrates stored entries with and without the value unchanged', async () => {
+    const stored = [
+      {
+        id: 'earlier',
+        date: '2026-01-02T10:00:00.000Z',
+        mood: 2,
+        cravingIntensity: 8,
+        triggers: ['stress'],
+        createdAt: '2026-01-02T10:00:00.000Z',
+      },
+      {
+        id: 'unasked',
+        date: '2026-01-01T10:00:00.000Z',
+        mood: 4,
+        triggers: [],
+        createdAt: '2026-01-01T10:00:00.000Z',
+      },
+    ];
+    await AsyncStorage.setItem(
+      'puremind:journal',
+      JSON.stringify({ state: { entries: stored }, version: 1 }),
+    );
+
+    await useJournalStore.persist.rehydrate();
+
+    expect(useJournalStore.getState().entries).toStrictEqual(stored);
   });
 });
 

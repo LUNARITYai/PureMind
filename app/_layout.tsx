@@ -9,6 +9,7 @@ import * as SplashScreen from 'expo-splash-screen';
 
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { useColorScheme } from 'nativewind';
+import { useTranslation } from 'react-i18next';
 
 import 'react-native-reanimated';
 import '@/src/i18n';
@@ -68,6 +69,7 @@ export default function RootLayout() {
 }
 
 function RootLayoutNav() {
+  const { t } = useTranslation();
   const systemScheme = useRNColorScheme();
   const themeSetting = useSettingsStore((s) => s.theme);
   const { setColorScheme } = useColorScheme();
@@ -88,6 +90,7 @@ function RootLayoutNav() {
             name="counter/setup"
             options={{ title: 'New Tracker', presentation: 'modal' }}
           />
+          <Stack.Screen name="journal/checkin" options={{ title: t('journal.checkIn') }} />
           <Stack.Screen name="settings" options={{ title: 'Settings' }} />
         </Stack>
       </ThemeProvider>
