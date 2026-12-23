@@ -1,10 +1,10 @@
 {
   "tabs": {
-    "home": "Home",
-    "knowledge": "Learn",
+    "session": "Session",
     "journal": "Journal",
-    "progress": "Progress",
-    "help": "Help"
+    "help": "Help",
+    "sobriety": "Sobriety",
+    "knowledge": "Learn"
   },
   "home": {
     "title": "Your Journey",
@@ -51,12 +51,6 @@
     "title": "Learn",
     "emptyState": "Educational content coming soon"
   },
-  "progress": {
-    "title": "Progress",
-    "achievements": "Achievements",
-    "onYourWay": "You're on your way",
-    "earned": "Earned!"
-  },
   "help": {
     "title": "Get Help",
     "emergency": "Need help right now?",
@@ -72,7 +66,13 @@
     "notifications": "Notifications",
     "dailyReminder": "Daily Check-in Reminder",
     "about": "About",
-    "privacy": "Your data never leaves this device."
+    "privacy": "Your data never leaves this device.",
+    "sobrietyModule": {
+      "heading": "Sobriety module",
+      "description": "Adds a Sobriety tab for tracking. Turning it off only hides it; nothing is deleted.",
+      "on": "On",
+      "off": "Off"
+    }
   },
   "common": {
     "save": "Save",
@@ -126,5 +126,10 @@
       "accept": "Return to focus",
       "decline": "No, thanks"
     }
+  },
+  "sobriety": {
+    "achievements": "Achievements",
+    "onYourWay": "You're on your way",
+    "earned": "Earned!"
   }
 }

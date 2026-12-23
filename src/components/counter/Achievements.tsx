@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useTranslation } from 'react-i18next';
 
@@ -8,25 +8,14 @@ import { Text } from '@/src/components/ui/text';
 import { cn } from '@/src/lib/utils';
 import { ACHIEVEMENTS } from '@/src/models/achievement';
 import { useAchievementStore } from '@/src/stores/useAchievementStore';
-import { useJournalStore } from '@/src/stores/useJournalStore';
-import { useTrackerStore } from '@/src/stores/useTrackerStore';
 
-export default function ProgressScreen() {
+export function Achievements() {
   const { t } = useTranslation();
-  const trackers = useTrackerStore((s) => s.trackers);
-  const entries = useJournalStore((s) => s.entries);
   const earned = useAchievementStore((s) => s.earned);
-  const evaluate = useAchievementStore((s) => s.evaluate);
-
-  useEffect(() => {
-    evaluate(trackers, entries);
-  }, [trackers, entries, evaluate]);
 
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-6 pb-12">
-      <Text className="text-[28px] font-bold leading-[34px] mb-6">{t('progress.title')}</Text>
-
-      <Text className="text-2xl font-semibold mb-4">{t('progress.achievements')}</Text>
+    <View>
+      <Text className="text-2xl font-semibold mb-4">{t('sobriety.achievements')}</Text>
 
       <View className="flex-row flex-wrap gap-2">
         {ACHIEVEMENTS.map((achievement) => {
@@ -45,9 +34,7 @@ export default function ProgressScreen() {
                   isEarned ? 'bg-primary' : 'bg-border',
                 )}
               >
-                <Text className={cn('text-xl', !isEarned && 'opacity-30')}>
-                  {isEarned ? '⭐' : '🔒'}
-                </Text>
+                {isEarned && <Text className="text-xl">⭐</Text>}
               </View>
               <Text
                 className={cn(
@@ -59,12 +46,15 @@ export default function ProgressScreen() {
                 {achievement.title}
               </Text>
               <Text className="text-xs text-muted-foreground text-center">
-                {isEarned ? t('progress.earned') : achievement.description}
+                {achievement.description}
+              </Text>
+              <Text className="text-xs text-muted-foreground text-center mt-1">
+                {isEarned ? t('sobriety.earned') : t('sobriety.onYourWay')}
               </Text>
             </View>
           );
         })}
       </View>
-    </ScrollView>
+    </View>
   );
 }

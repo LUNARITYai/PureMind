@@ -1,47 +1,62 @@
-import { ScrollView, View } from 'react-native';
+import React, { useState } from 'react';
 
-import { Link } from 'expo-router';
+import { ScrollView } from 'react-native';
 
-import { useTranslation } from 'react-i18next';
-import { useShallow } from 'zustand/react/shallow';
+import { ActiveSession } from '@/src/components/session/ActiveSession';
+import { SessionEnding } from '@/src/components/session/SessionEnding';
+import { SessionSetup } from '@/src/components/session/SessionSetup';
+import { useSessionClock } from '@/src/hooks/useSessionClock';
+import { useSessionHydrated } from '@/src/hooks/useSessionHydrated';
+import { useSessionStore } from '@/src/stores/useSessionStore';
 
-import { SobrietyCounter } from '@/src/components/counter/SobrietyCounter';
-import { Button } from '@/src/components/ui/button';
-import { Text } from '@/src/components/ui/text';
-import { useTrackerStore } from '@/src/stores/useTrackerStore';
+export default function SessionScreen() {
+  const hydrated = useSessionHydrated();
+  const activeSession = useSessionStore((s) => s.activeSession);
+  const lastSession = useSessionStore((s) => s.sessions[0]);
+  const returnOffer = useSessionStore((s) => s.returnOffer);
+  const returnToFocus = useSessionStore((s) => s.returnToFocus);
+  const declineReturn = useSessionStore((s) => s.declineReturn);
+  // A pause ticks faster so each breathing second changes on time.
+  const now = useSessionClock(activeSession?.id, activeSession?.kind === 'pause' ? 200 : 1000);
 
-export default function HomeScreen() {
-  const { t } = useTranslation();
-  const trackers = useTrackerStore(useShallow((s) => s.trackers.filter((t) => !t.isArchived)));
-  const primaryId = useTrackerStore((s) => s.primaryTrackerId);
+  // The ending is shown for a Session this screen has seen running, or while a return is on offer.
+  const [watchedId, setWatchedId] = useState<string | null>(null);
+  if (activeSession && activeSession.id !== watchedId) setWatchedId(activeSession.id);
+  const ended =
+    !activeSession && (returnOffer || lastSession?.id === watchedId) ? lastSession : null;
 
-  const primaryTracker = trackers.find((t) => t.id === primaryId);
-  const otherTrackers = trackers.filter((t) => t.id !== primaryId);
+  const content = () => {
+    if (activeSession) return <ActiveSession session={activeSession} now={now} />;
+    if (ended?.outcome) {
+      const close = () => setWatchedId(null);
+      return (
+        <SessionEnding
+          outcome={ended.outcome}
+          onDone={close}
+          returnOffer={
+            returnOffer
+              ? {
+                  onAccept: returnToFocus,
+                  onDecline: () => {
+                    declineReturn();
+                    close();
+                  },
+                }
+              : undefined
+          }
+        />
+      );
+    }
+    return <SessionSetup />;
+  };
 
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="p-6 pb-12">
-      <Text className="text-[28px] font-bold leading-[34px] mb-6">{t('home.title')}</Text>
-
-      {primaryTracker ? (
-        <SobrietyCounter tracker={primaryTracker} isPrimary />
-      ) : (
-        <View className="rounded-2xl border border-dashed border-border items-center p-8 mb-6">
-          <Text className="text-lg font-semibold text-center">{t('home.noTrackers')}</Text>
-          <Text className="text-base text-muted-foreground text-center mt-2">
-            {t('home.noTrackersSubtitle')}
-          </Text>
-        </View>
-      )}
-
-      {otherTrackers.map((tracker) => (
-        <SobrietyCounter key={tracker.id} tracker={tracker} isPrimary={false} />
-      ))}
-
-      <Link href="/counter/setup" asChild>
-        <Button className="mt-4">
-          <Text>+ {t('home.addTracker')}</Text>
-        </Button>
-      </Link>
+    <ScrollView
+      className="flex-1 bg-background"
+      contentContainerClassName="w-full max-w-xl self-center p-6 pb-12"
+      keyboardShouldPersistTaps="handled"
+    >
+      {hydrated && content()}
     </ScrollView>
   );
 }
