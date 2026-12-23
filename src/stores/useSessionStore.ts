@@ -20,9 +20,13 @@ interface SessionData {
 interface SessionState {
   activeSession: Session | null;
   sessions: Session[]; // ended Sessions, most recent first
+  returnOffer: SessionData | null; // the focus that a pause interrupted
   startSession: (data: SessionData) => string | null;
+  switchSession: (data: SessionData) => string | null;
   completeDueSession: () => void;
   endSessionEarly: () => void;
+  returnToFocus: () => string | null;
+  declineReturn: () => void;
 }
 
 function finish(state: SessionState, session: Session, outcome: SessionOutcome, endedAt: number) {
@@ -35,6 +39,7 @@ export const useSessionStore = create<SessionState>()(
     (set, get) => ({
       activeSession: null,
       sessions: [],
+      returnOffer: null,
 
       startSession: (data) => {
         get().completeDueSession();
@@ -43,6 +48,7 @@ export const useSessionStore = create<SessionState>()(
         const taskTitle = data.kind === 'focus' ? data.taskTitle?.trim() : undefined;
         const firstStep = taskTitle ? data.firstStep?.trim() : undefined;
         set({
+          returnOffer: null,
           activeSession: {
             id,
             kind: data.kind,
@@ -54,6 +60,19 @@ export const useSessionStore = create<SessionState>()(
             ...(firstStep && { firstStep }),
           },
         });
+        return id;
+      },
+
+      switchSession: (data) => {
+        get().completeDueSession();
+        const current = get().activeSession;
+        if (current?.kind === data.kind) return null;
+        get().endSessionEarly();
+        const id = get().startSession(data);
+        if (current?.kind === 'focus' && data.kind === 'pause') {
+          const { kind, plannedMinutes, taskTitle, firstStep } = current;
+          set({ returnOffer: { kind, plannedMinutes, taskTitle, firstStep } });
+        }
         return id;
       },
 
@@ -69,6 +88,13 @@ export const useSessionStore = create<SessionState>()(
         if (!session) return;
         set((state) => finish(state, session, 'ended_early', Date.now()));
       },
+
+      returnToFocus: () => {
+        const offer = get().returnOffer;
+        return offer ? get().startSession(offer) : null;
+      },
+
+      declineReturn: () => set({ returnOffer: null }),
     }),
     {
       name: 'puremind:sessions',

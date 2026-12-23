@@ -3,8 +3,8 @@ import React, { useState } from 'react';
 import { ScrollView } from 'react-native';
 
 import { ActiveSession } from '@/src/components/session/ActiveSession';
-import { FocusSetup } from '@/src/components/session/FocusSetup';
 import { SessionEnding } from '@/src/components/session/SessionEnding';
+import { SessionSetup } from '@/src/components/session/SessionSetup';
 import { useSessionClock } from '@/src/hooks/useSessionClock';
 import { useSessionHydrated } from '@/src/hooks/useSessionHydrated';
 import { useSessionStore } from '@/src/stores/useSessionStore';
@@ -13,19 +13,41 @@ export default function SessionScreen() {
   const hydrated = useSessionHydrated();
   const activeSession = useSessionStore((s) => s.activeSession);
   const lastSession = useSessionStore((s) => s.sessions[0]);
-  const now = useSessionClock(activeSession?.id);
+  const returnOffer = useSessionStore((s) => s.returnOffer);
+  const returnToFocus = useSessionStore((s) => s.returnToFocus);
+  const declineReturn = useSessionStore((s) => s.declineReturn);
+  // A pause ticks faster so each breathing second changes on time.
+  const now = useSessionClock(activeSession?.id, activeSession?.kind === 'pause' ? 200 : 1000);
 
-  // The ending is shown only for a Session this screen has seen running.
+  // The ending is shown for a Session this screen has seen running, or while a return is on offer.
   const [watchedId, setWatchedId] = useState<string | null>(null);
   if (activeSession && activeSession.id !== watchedId) setWatchedId(activeSession.id);
-  const ended = !activeSession && lastSession?.id === watchedId ? lastSession : null;
+  const ended =
+    !activeSession && (returnOffer || lastSession?.id === watchedId) ? lastSession : null;
 
   const content = () => {
     if (activeSession) return <ActiveSession session={activeSession} now={now} />;
     if (ended?.outcome) {
-      return <SessionEnding outcome={ended.outcome} onDone={() => setWatchedId(null)} />;
+      const close = () => setWatchedId(null);
+      return (
+        <SessionEnding
+          outcome={ended.outcome}
+          onDone={close}
+          returnOffer={
+            returnOffer
+              ? {
+                  onAccept: returnToFocus,
+                  onDecline: () => {
+                    declineReturn();
+                    close();
+                  },
+                }
+              : undefined
+          }
+        />
+      );
     }
-    return <FocusSetup />;
+    return <SessionSetup />;
   };
 
   return (

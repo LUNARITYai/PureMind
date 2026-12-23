@@ -11,9 +11,11 @@ import { type SessionOutcome } from '@/src/models/session';
 interface SessionEndingProps {
   outcome: SessionOutcome;
   onDone: () => void;
+  /** Present after a pause that interrupted focus. */
+  returnOffer?: { onAccept: () => void; onDecline: () => void };
 }
 
-export function SessionEnding({ outcome, onDone }: SessionEndingProps) {
+export function SessionEnding({ outcome, onDone, returnOffer }: SessionEndingProps) {
   const { t } = useTranslation();
 
   return (
@@ -24,9 +26,21 @@ export function SessionEnding({ outcome, onDone }: SessionEndingProps) {
       <Text className="text-muted-foreground text-center mt-2">
         {t(`session.ending.${outcome}.message`)}
       </Text>
-      <Button className="mt-10" onPress={onDone}>
-        <Text>{t('session.done')}</Text>
-      </Button>
+      {returnOffer ? (
+        <>
+          <Text className="text-center mt-10">{t('session.returnOffer.question')}</Text>
+          <Button variant="outline" className="mt-4" onPress={returnOffer.onAccept}>
+            <Text>{t('session.returnOffer.accept')}</Text>
+          </Button>
+          <Button variant="outline" className="mt-3" onPress={returnOffer.onDecline}>
+            <Text>{t('session.returnOffer.decline')}</Text>
+          </Button>
+        </>
+      ) : (
+        <Button className="mt-10" onPress={onDone}>
+          <Text>{t('session.done')}</Text>
+        </Button>
+      )}
     </View>
   );
 }

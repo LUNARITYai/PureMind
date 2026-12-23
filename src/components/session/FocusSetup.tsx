@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useTranslation } from 'react-i18next';
 
+import { LengthPicker } from '@/src/components/session/LengthPicker';
 import { Button } from '@/src/components/ui/button';
 import { Input } from '@/src/components/ui/input';
 import { Text } from '@/src/components/ui/text';
-import { cn } from '@/src/lib/utils';
 import { FOCUS_MINUTES } from '@/src/models/session';
 import { useSessionStore } from '@/src/stores/useSessionStore';
 
@@ -21,30 +21,7 @@ export function FocusSetup() {
 
   return (
     <View>
-      <Text className="text-2xl font-semibold">{t('session.focus.heading')}</Text>
-
-      <View className="flex-row gap-2 mt-4" role="radiogroup">
-        {FOCUS_MINUTES.map((option) => (
-          <Pressable
-            key={option}
-            role="radio"
-            aria-checked={minutes === option}
-            className={cn(
-              'flex-1 items-center rounded-xl border py-4',
-              minutes === option ? 'bg-primary border-primary' : 'bg-card border-border',
-            )}
-            onPress={() => setMinutes(option)}
-          >
-            <Text
-              className={cn(
-                minutes === option ? 'text-primary-foreground font-semibold' : 'text-foreground',
-              )}
-            >
-              {t('session.minutes', { minutes: option })}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+      <LengthPicker options={FOCUS_MINUTES} value={minutes} onChange={setMinutes} />
 
       <Text className="text-sm text-muted-foreground mt-6 mb-2">{t('session.focus.task')}</Text>
       <Input aria-label={t('session.focus.task')} value={taskTitle} onChangeText={setTaskTitle} />

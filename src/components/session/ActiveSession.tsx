@@ -4,9 +4,11 @@ import { View } from 'react-native';
 
 import { useTranslation } from 'react-i18next';
 
+import { BreathingGuide } from '@/src/components/session/BreathingGuide';
+import { SwitchControls } from '@/src/components/session/SwitchControls';
 import { Button } from '@/src/components/ui/button';
 import { Text } from '@/src/components/ui/text';
-import { getRemainingMs, type Session } from '@/src/models/session';
+import { getBreath, getRemainingMs, type Session } from '@/src/models/session';
 import { useSessionStore } from '@/src/stores/useSessionStore';
 
 interface ActiveSessionProps {
@@ -27,6 +29,12 @@ export function ActiveSession({ session, now }: ActiveSessionProps) {
 
   return (
     <View>
+      {session.kind !== 'focus' && (
+        <Text className="text-2xl font-semibold text-center">
+          {t(`session.${session.kind}.heading`)}
+        </Text>
+      )}
+      {session.kind === 'pause' && <BreathingGuide {...getBreath(session, now)} />}
       {session.taskTitle && (
         <Text className="text-2xl font-semibold text-center">{session.taskTitle}</Text>
       )}
@@ -48,6 +56,8 @@ export function ActiveSession({ session, now }: ActiveSessionProps) {
         <View className="h-2 bg-foreground" style={{ width: `${percent}%` }} />
       </View>
       <Text className="text-muted-foreground text-center mt-4">{timeLeft}</Text>
+
+      <SwitchControls kind={session.kind} />
 
       <Button variant="outline" className="mt-10" onPress={endSessionEarly}>
         <Text>{t('session.endEarly')}</Text>
