@@ -7,7 +7,7 @@ import { type JournalEntry, type Mood, type TriggerTag } from '@/src/models/jour
 
 interface CheckInData {
   mood: Mood;
-  cravingIntensity: number;
+  cravingIntensity?: number;
   triggers: TriggerTag[];
   notes?: string;
 }
@@ -32,7 +32,9 @@ export const useJournalStore = create<JournalState>()(
           id,
           date: now,
           mood: data.mood,
-          cravingIntensity: data.cravingIntensity,
+          ...(data.cravingIntensity !== undefined && {
+            cravingIntensity: data.cravingIntensity,
+          }),
           triggers: data.triggers,
           notes: data.notes,
           createdAt: now,

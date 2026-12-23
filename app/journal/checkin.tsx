@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/src/components/ui/button';
 import { Input } from '@/src/components/ui/input';
 import { Text } from '@/src/components/ui/text';
+import { useSobrietyModule } from '@/src/hooks/useSobrietyModule';
 import { cn } from '@/src/lib/utils';
 import {
   type Mood,
@@ -39,6 +40,7 @@ export default function CheckInScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const addCheckIn = useJournalStore((s) => s.addCheckIn);
+  const asksCraving = useSobrietyModule() === true;
 
   const [mood, setMood] = useState<Mood | null>(null);
   const [craving, setCraving] = useState(0);
@@ -51,7 +53,12 @@ export default function CheckInScreen() {
 
   const handleSave = () => {
     if (!mood) return;
-    addCheckIn({ mood, cravingIntensity: craving, triggers, notes: notes.trim() || undefined });
+    addCheckIn({
+      mood,
+      cravingIntensity: asksCraving ? craving : undefined,
+      triggers,
+      notes: notes.trim() || undefined,
+    });
     router.back();
   };
 
@@ -83,33 +90,40 @@ export default function CheckInScreen() {
       </View>
 
       {/* Craving */}
-      <Text className="text-2xl font-semibold mt-6">{t('journal.craving')}</Text>
-      <View className="flex-row gap-1 mt-4">
-        {Array.from({ length: 11 }, (_, i) => (
-          <Pressable
-            key={i}
-            className={cn(
-              'flex-1 aspect-square max-w-[32px] max-h-[32px] rounded-full items-center justify-center',
-              i <= craving
-                ? i > 7
-                  ? 'bg-destructive'
-                  : i > 4
-                    ? 'bg-muted-foreground'
-                    : 'bg-foreground'
-                : 'bg-border',
-            )}
-            onPress={() => setCraving(i)}
-          >
-            <Text
-              className={cn('text-xs', i <= craving ? 'text-background' : 'text-muted-foreground')}
-            >
-              {i}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
-      {craving > 7 && (
-        <Text className="text-sm text-destructive mt-2">{t('journal.highCraving')}</Text>
+      {asksCraving && (
+        <>
+          <Text className="text-2xl font-semibold mt-6">{t('journal.craving')}</Text>
+          <View className="flex-row gap-1 mt-4">
+            {Array.from({ length: 11 }, (_, i) => (
+              <Pressable
+                key={i}
+                className={cn(
+                  'flex-1 aspect-square max-w-[32px] max-h-[32px] rounded-full items-center justify-center',
+                  i <= craving
+                    ? i > 7
+                      ? 'bg-destructive'
+                      : i > 4
+                        ? 'bg-muted-foreground'
+                        : 'bg-foreground'
+                    : 'bg-border',
+                )}
+                onPress={() => setCraving(i)}
+              >
+                <Text
+                  className={cn(
+                    'text-xs',
+                    i <= craving ? 'text-background' : 'text-muted-foreground',
+                  )}
+                >
+                  {i}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+          {craving > 7 && (
+            <Text className="text-sm text-destructive mt-2">{t('journal.highCraving')}</Text>
+          )}
+        </>
       )}
 
       {/* Triggers */}

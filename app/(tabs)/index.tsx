@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 
 import { ScrollView } from 'react-native';
 
+import { useRouter } from 'expo-router';
+
 import { ActiveSession } from '@/src/components/session/ActiveSession';
 import { SessionEnding } from '@/src/components/session/SessionEnding';
 import { SessionSetup } from '@/src/components/session/SessionSetup';
@@ -10,6 +12,7 @@ import { useSessionHydrated } from '@/src/hooks/useSessionHydrated';
 import { useSessionStore } from '@/src/stores/useSessionStore';
 
 export default function SessionScreen() {
+  const router = useRouter();
   const hydrated = useSessionHydrated();
   const activeSession = useSessionStore((s) => s.activeSession);
   const lastSession = useSessionStore((s) => s.sessions[0]);
@@ -33,6 +36,11 @@ export default function SessionScreen() {
         <SessionEnding
           outcome={ended.outcome}
           onDone={close}
+          onCheckIn={() => {
+            // A pending return offer stays until it is answered.
+            if (!returnOffer) close();
+            router.push('/journal/checkin');
+          }}
           returnOffer={
             returnOffer
               ? {
